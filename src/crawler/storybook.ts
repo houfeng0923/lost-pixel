@@ -39,6 +39,8 @@ export type Story = {
   story: string;
   name?: string;
   title?: string;
+  tags?: string[];
+  playFunction?: (args: Record<string, unknown>) => Promise<void>;
   importPath?: string;
   parameters?: StoryParameters & {
     storyshots?: {
@@ -202,6 +204,9 @@ export const collectStoriesViaWindowApi = async (
           story: story.story,
           importPath: parameters?.fileName,
           parameters,
+          tags: story.tags ?? [],
+          playFunction:  story.playFunction,
+
         };
       });
 

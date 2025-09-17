@@ -211,6 +211,8 @@ const StoryLikeSchema = z.object({
   id: z.string().optional(),
   kind: z.string().optional(),
   story: z.string().optional(),
+  tags: z.array(z.string()).optional(),
+  playFunction: z.function().args(z.object({})).returns(z.unknown()).optional(),
   shotName: z.string().optional(),
   parameters: z.record(z.unknown()).optional(),
   filePathBaseline: z.string().optional(),
