@@ -53,6 +53,14 @@ export const PageScreenshotParameterSchema = z.object({
     .object({
       width: z.number().optional(),
       height: z.number().optional(),
+      options: z.object({
+        name: z.string(),
+        type: z.string(),
+        styles: z.object({
+          width: z.string(),
+          height: z.string(),
+        }),
+      }).optional(),
     })
     .optional(),
 
@@ -211,6 +219,9 @@ const StoryLikeSchema = z.object({
   id: z.string().optional(),
   kind: z.string().optional(),
   story: z.string().optional(),
+  globals: z.object({
+    viewport: z.object({value: z.string().optional(), isRotated: z.boolean().optional()}).optional()
+  }).optional(),
   tags: z.array(z.string()).optional(),
   playFunction: z.function().args(z.object({})).returns(z.unknown()).optional(),
   shotName: z.string().optional(),

@@ -29,6 +29,11 @@ export type StoryParameters = {
   viewport?: {
     width?: number;
     height?: number;
+    options?: Record<string, {
+      name: string;
+      type: string;
+      styles: {width: string; height: string}
+    }>
   };
   fileName?: string;
 };
@@ -47,6 +52,12 @@ export type Story = {
       disable?: boolean;
     };
   };
+  globals?: {
+    viewport?: {
+      value: string;
+      isRotated: boolean;
+    }
+  }
 };
 
 type StorybookPreviewApi = {
@@ -204,6 +215,7 @@ export const collectStoriesViaWindowApi = async (
           story: story.story,
           importPath: parameters?.fileName,
           parameters,
+          globals: story.globals,
           tags: story.tags ?? [],
           playFunction:  story.playFunction,
 
@@ -304,13 +316,26 @@ const generateBrowserConfig = (story: Story) => {
   });
 
   if (story.parameters?.viewport && browserConfig) {
+    const previewViewportName = story.globals?.viewport?.value;
+    const isRotated = story.globals?.viewport?.isRotated ?? false;
+    const styles = previewViewportName
+      ? story.parameters.viewport?.options?.[previewViewportName]?.styles
+      : undefined;
+    const viewport = styles
+      ? {
+          width: Number.parseFloat(isRotated ? styles.height : styles.width),
+          height: Number.parseFloat(isRotated ? styles.width : styles.height),
+      }
+      : null;
     browserConfig.viewport ??= {
       width: 1280,
       height: 720,
     };
+
     browserConfig.viewport = {
       ...browserConfig.viewport,
-      ...story.parameters.viewport,
+      ...viewport,
+      ...story.parameters.viewport
     };
   }
 
